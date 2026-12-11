@@ -93,7 +93,8 @@ class WrapSeedSteps
     {
         return match(true) {
             is_int($result) => $result,
-            $result instanceof Factory => $result->create()->count(),
+            // A Factory without "count()" creates a single Model, whose count() queries the whole table.
+            $result instanceof Factory => ($created = $result->create()) instanceof Model ? 1 : $created->count(),
             $result instanceof Model => $result->push(),
             $result instanceof Enumerable => $result->each(fn (Model $model) => $model->push())->count(),
             default => true
@@ -112,7 +113,12 @@ class WrapSeedSteps
         array $parameters,
     ): int|bool {
         try {
-            $result = $this->parseResult($this->runSeedStep($seeding, $method, $parameters, $step->withoutModelEvents));
+            $result = $this->inTransaction(
+                $seeding,
+                fn (): int|bool => $this->parseResult(
+                    $this->runSeedStep($seeding, $method, $parameters, $step->withoutModelEvents)
+                ),
+            );
         } catch (SkipSeeding $e) {
             return $this->outputSeedStepSkipped($seeding, $step, $e);
         } catch (UniqueConstraintViolationException $e) {
@@ -130,6 +136,16 @@ class WrapSeedSteps
         }
 
         return $result;
+    }
+
+    /**
+     * Runs the callback inside the seeding transaction, if any.
+     *
+     * @param  \Closure(): (int|bool)  $callback
+     */
+    protected function inTransaction(Seeding $seeding, Closure $callback): int|bool
+    {
+        return $seeding->transaction ? ($seeding->transaction)($callback) : $callback();
     }
 
     /**

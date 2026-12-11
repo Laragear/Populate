@@ -59,8 +59,10 @@ class MayWrapStepsIntoTransactionsTest extends TestCase
         $passable = new Seeding($this->app, $command, new EmptySeeder(), [], $steps);
 
         $this->app->make(MayWrapStepsIntoTransactions::class)
-            ->handle($passable, function (Seeding $seeding) {
-                $seeding->steps->each(fn ($callback) => $callback());
+            ->handle($passable, function (Seeding $seeding) use (&$stepCalled) {
+                ($seeding->transaction)(function () use (&$stepCalled) {
+                    $stepCalled = true;
+                });
             });
 
         static::assertTrue($stepCalled);
@@ -97,8 +99,10 @@ class MayWrapStepsIntoTransactionsTest extends TestCase
         $passable = new Seeding($this->app, $command, new EmptySeeder(), [], $steps);
 
         $this->app->make(MayWrapStepsIntoTransactions::class)
-            ->handle($passable, function (Seeding $seeding) {
-                $seeding->steps->each(fn ($callback) => $callback());
+            ->handle($passable, function (Seeding $seeding) use (&$stepCalled) {
+                ($seeding->transaction)(function () use (&$stepCalled) {
+                    $stepCalled = true;
+                });
             });
 
         static::assertTrue($stepCalled);

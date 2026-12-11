@@ -28,13 +28,8 @@ class MayWrapStepsIntoTransactions
     public function handle(Seeding $seeding, Closure $next): mixed
     {
         if ($this->populator->useTransactions) {
-            $transaction = $this->getTransaction($seeding);
-
-            $seeding->steps->transform(function (Closure $callback) use ($transaction): Closure {
-                return function () use ($callback, $transaction): void {
-                    $transaction($callback);
-                };
-            });
+            // Each Seed Step runs its own transaction, so a skip or retry can roll back before it is handled.
+            $seeding->transaction = $this->getTransaction($seeding);
         }
 
         return $next($seeding);

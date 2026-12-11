@@ -14,7 +14,7 @@ class SuperSeederMakeCommand extends SeederMakeCommand
      *
      * @var string
      */
-    protected $signature = 'make:super-seeder';
+    protected $signature = 'make:super-seeder {name : The name of the seeder}';
 
     /**
      * The console command description.

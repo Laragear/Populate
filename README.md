@@ -353,7 +353,7 @@ class CommentSeeder extends Seeder
     public function before()
     {
         if (Comment::query()->exists()) {
-            $this->skip('There are already comments in the database')
+            $this->skip('There are already comments in the database');
         }
     }
 }
@@ -371,7 +371,7 @@ Sometimes your Seeding command may fail for hard errors, leaving orphaned or inc
 To avoid this, Laragear Populate allows a previous incomplete seeding to _continue_. Call the `db:seed` command with the `--continue` option, and if the seeding fails it will save the progress for the next attempt.
 
 ```shell
-php artisa db:seed --continue
+php artisan db:seed --continue
 ```
 
 The seeding continuation is tied to the Seeder you call in the command, which by default is `Database\Seeders\DatabaseSeeder`.
@@ -379,6 +379,10 @@ The seeding continuation is tied to the Seeder you call in the command, which by
 > [!TIP]
 > 
 > When using the `--continue` options, [transactions](#disable-transactions) will be automatically turned on.
+
+> [!WARNING]
+>
+> The saved progress is kept in `storage/framework/seeding` until the seeding finishes. If you reset the database (for example with `migrate:fresh`) after a failed seeding, delete that file or the next `--continue` will skip steps that were already done. Skipped steps are not saved, so they are checked again on the next run.
 
 The console output will mark the seed step as `CONTINUE` if the step it already ran.
 
@@ -413,7 +417,7 @@ You can set the `retryUnique` property of the `SeedStep` attribute to any number
 use Laragear\Populate\Attributes\SeedStep;
 
 #[SeedStep(retryUnique: false)]
-public function bannedUsers
+public function bannedUsers()
 {
     // ...
 }
@@ -423,7 +427,7 @@ public function bannedUsers
 
 Laragear Populate's Seeders wraps each Seed Step into its own transaction using the default database connection. This means that, when a Seed Step fails, all database operations inside that method are rolled back.
 
-If you want to disable transactions, you may use set the `$usesTransactions` property to `false`. In that case, if you require seed steps to be skipped, it's recommended to skip at the start of the method.
+If you want to disable transactions, you may use set the `$useTransactions` property to `false`. In that case, if you require seed steps to be skipped, it's recommended to skip at the start of the method.
 
 ```php
 use App\Models\Comment;
@@ -431,7 +435,7 @@ use Laragear\Populate\Seeder;
 
 class CommentSeeder extends Seeder
 {
-    public bool $usesTransactions = false;
+    public bool $useTransactions = false;
 
     public function seedGuestComments()
     {

@@ -47,7 +47,8 @@ class MayLoadPreviousSeeding
      */
     protected function shouldLoadContinueData(Seeding $seeding): bool
     {
-        return (bool) $seeding->command?->option('continue');
+        // A seeder called from another seeder must keep the progress already in memory.
+        return $this->populator->depth <= 1 && (bool) $seeding->command?->option('continue');
     }
 
     /**

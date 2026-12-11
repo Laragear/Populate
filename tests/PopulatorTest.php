@@ -7,6 +7,7 @@ use Laragear\Populate\ContinueData;
 use Laragear\Populate\Pipes\FindInvokedSeeder;
 use Laragear\Populate\Pipes\FindSeedSteps;
 use Laragear\Populate\Pipes\MayCallAfter;
+use Laragear\Populate\Pipes\MayLoadPreviousSeeding;
 use Laragear\Populate\Pipes\MaySkipSeeder;
 use Laragear\Populate\Pipes\MayWrapStepsIntoTransactions;
 use Laragear\Populate\Pipes\RemoveContinueDataAndFile;
@@ -42,6 +43,7 @@ class PopulatorTest extends TestCase
 
         static::assertSame([
             FindInvokedSeeder::class,
+            MayLoadPreviousSeeding::class,
             FindSeedSteps::class,
             WrapSeedSteps::class,
             MayWrapStepsIntoTransactions::class,

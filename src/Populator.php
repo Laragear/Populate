@@ -25,12 +25,18 @@ class Populator extends Pipeline
     public ?bool $useTransactions = null;
 
     /**
+     * How many seeders are running, counting the ones called from other seeders.
+     */
+    public int $depth = 0;
+
+    /**
      * The array of class pipes.
      *
      * @var array
      */
     protected $pipes = [
         Pipes\FindInvokedSeeder::class,
+        Pipes\MayLoadPreviousSeeding::class,
         Pipes\FindSeedSteps::class,
         Pipes\WrapSeedSteps::class,
         Pipes\MayWrapStepsIntoTransactions::class,

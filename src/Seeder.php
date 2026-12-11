@@ -25,12 +25,19 @@ abstract class Seeder extends LaravelSeeder
      */
     public function __invoke(array $parameters = []): void
     {
-        method_exists($this, 'run')
-            ? parent::__invoke($parameters)
-            : app(Populator::class)
-                ->setContainer($this->container) // We need to set the container separately to mock the service.
-                ->setUseTransactions($this->useTransactions || $this->command->option('continue'))
-                ->send(new Seeding($this->container, $this->command, $this, $parameters))
-                ->thenReturn();
+        if (method_exists($this, 'run')) {
+            parent::__invoke($parameters);
+
+            return;
+        }
+
+        // A seeder run by hand may have no container or command set.
+        $container = $this->container ?? app();
+
+        app(Populator::class)
+            ->setContainer($container) // We need to set the container separately to mock the service.
+            ->setUseTransactions($this->useTransactions || $this->command?->option('continue'))
+            ->send(new Seeding($container, $this->command, $this, $parameters))
+            ->thenReturn();
     }
 }

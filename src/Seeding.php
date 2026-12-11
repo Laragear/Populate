@@ -2,6 +2,7 @@
 
 namespace Laragear\Populate;
 
+use Closure;
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\Collection;
@@ -28,6 +29,13 @@ class Seeding
     ) {
         //
     }
+
+    /**
+     * Runs a callback inside a database transaction, when the seeding uses them.
+     *
+     * @var (\Closure(\Closure): mixed)|null
+     */
+    public ?Closure $transaction = null;
 
     /**
      * Returns the class name apt for file name.

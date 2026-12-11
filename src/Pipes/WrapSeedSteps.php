@@ -112,7 +112,12 @@ class WrapSeedSteps
         array $parameters,
     ): int|bool {
         try {
-            $result = $this->parseResult($this->runSeedStep($seeding, $method, $parameters, $step->withoutModelEvents));
+            $result = $this->inTransaction(
+                $seeding,
+                fn (): int|bool => $this->parseResult(
+                    $this->runSeedStep($seeding, $method, $parameters, $step->withoutModelEvents)
+                ),
+            );
         } catch (SkipSeeding $e) {
             return $this->outputSeedStepSkipped($seeding, $step, $e);
         } catch (UniqueConstraintViolationException $e) {
@@ -130,6 +135,16 @@ class WrapSeedSteps
         }
 
         return $result;
+    }
+
+    /**
+     * Runs the callback inside the seeding transaction, if any.
+     *
+     * @param  \Closure(): (int|bool)  $callback
+     */
+    protected function inTransaction(Seeding $seeding, Closure $callback): int|bool
+    {
+        return $seeding->transaction ? ($seeding->transaction)($callback) : $callback();
     }
 
     /**

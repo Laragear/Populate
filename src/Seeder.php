@@ -31,9 +31,12 @@ abstract class Seeder extends LaravelSeeder
             return;
         }
 
+        // A seeder run by hand may have no container or command set.
+        $container = $this->container ?? app();
+
         $populator = app(Populator::class)
-            ->setContainer($this->container) // We need to set the container separately to mock the service.
-            ->setUseTransactions($this->useTransactions || $this->command->option('continue'));
+            ->setContainer($container) // We need to set the container separately to mock the service.
+            ->setUseTransactions($this->useTransactions || $this->command?->option('continue'));
 
         $data = app(ContinueData::class);
         $progress = $data->continue;
@@ -41,7 +44,7 @@ abstract class Seeder extends LaravelSeeder
         ++$populator->depth;
 
         try {
-            $populator->send(new Seeding($this->container, $this->command, $this, $parameters))->thenReturn();
+            $populator->send(new Seeding($container, $this->command, $this, $parameters))->thenReturn();
         } finally {
             // The Seed Step that called this seeder tracks it as a whole, as both are committed or rolled back together.
             $data->continue = $progress;

@@ -116,4 +116,23 @@ class SeederTest extends TestCase
 
         $seeder->__invoke();
     }
+
+    public function test_runs_without_command_nor_container(): void
+    {
+        $seeder = new class extends Seeder
+        {
+            public bool $useTransactions = false;
+
+            public bool $hasRun = false;
+
+            public function seed(): void
+            {
+                $this->hasRun = true;
+            }
+        };
+
+        $seeder->__invoke();
+
+        static::assertTrue($seeder->hasRun);
+    }
 }

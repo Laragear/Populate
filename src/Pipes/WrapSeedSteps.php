@@ -93,7 +93,8 @@ class WrapSeedSteps
     {
         return match(true) {
             is_int($result) => $result,
-            $result instanceof Factory => $result->create()->count(),
+            // A Factory without "count()" creates a single Model, whose count() queries the whole table.
+            $result instanceof Factory => ($created = $result->create()) instanceof Model ? 1 : $created->count(),
             $result instanceof Model => $result->push(),
             $result instanceof Enumerable => $result->each(fn (Model $model) => $model->push())->count(),
             default => true

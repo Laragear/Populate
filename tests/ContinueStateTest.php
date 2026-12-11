@@ -5,10 +5,11 @@ namespace Tests;
 use Exception;
 use Illuminate\Contracts\Console\Kernel;
 use Laragear\Populate\Populator;
-use Tests\Fixtures\ChildSeeder;
+use Tests\Fixtures\CallsTwiceSeeder;
 use Tests\Fixtures\NoTransactionSeeder;
 use Tests\Fixtures\ParentSeeder;
 use Tests\Fixtures\VariedSeeder;
+use Tests\Fixtures\VariedSeederWithError;
 
 class ContinueStateTest extends TestCase
 {
@@ -21,6 +22,7 @@ class ContinueStateTest extends TestCase
     {
         @unlink($this->continueFile(VariedSeeder::class));
         @unlink($this->continueFile(ParentSeeder::class));
+        @unlink($this->continueFile(CallsTwiceSeeder::class));
 
         parent::tearDown();
     }
@@ -52,9 +54,35 @@ class ContinueStateTest extends TestCase
         }
 
         static::assertEquals(
-            [ParentSeeder::class => ['seedChild' => true], ChildSeeder::class => ['seedOne' => true]],
+            [ParentSeeder::class => ['seedChild' => true]],
             json_decode(file_get_contents($this->continueFile(ParentSeeder::class)), true),
         );
+    }
+
+    public function test_nested_seeder_runs_every_time_it_is_called(): void
+    {
+        $child = $this->app->instance(VariedSeeder::class, new VariedSeeder());
+
+        $this->app->make(Kernel::class)->call('db:seed', ['--class' => CallsTwiceSeeder::class]);
+
+        static::assertCount(6, $child->ran);
+    }
+
+    public function test_resuming_runs_again_the_nested_steps_that_were_rolled_back(): void
+    {
+        $child = $this->app->instance(VariedSeederWithError::class, new VariedSeederWithError());
+        $this->app->instance(CallsTwiceSeeder::class, new CallsTwiceSeeder())->child = VariedSeederWithError::class;
+
+        foreach ([1, 2] as $attempt) {
+            $this->assertThrows(fn () => $this->app->make(Kernel::class)->call('db:seed', [
+                '--continue' => true, '--class' => CallsTwiceSeeder::class,
+            ]), Exception::class, 'has failed');
+        }
+
+        static::assertSame([
+            VariedSeederWithError::class.'::seedFirst',
+            VariedSeederWithError::class.'::seedFirst',
+        ], $child->ran);
     }
 
     public function test_transactions_flag_does_not_leak_to_the_next_seeding(): void

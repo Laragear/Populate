@@ -35,11 +35,17 @@ abstract class Seeder extends LaravelSeeder
             ->setContainer($this->container) // We need to set the container separately to mock the service.
             ->setUseTransactions($this->useTransactions || $this->command->option('continue'));
 
+        $data = app(ContinueData::class);
+        $progress = $data->continue;
+
         ++$populator->depth;
 
         try {
             $populator->send(new Seeding($this->container, $this->command, $this, $parameters))->thenReturn();
         } finally {
+            // The Seed Step that called this seeder tracks it as a whole, as both are committed or rolled back together.
+            $data->continue = $progress;
+
             // Only the outermost seeder resets the flag, so the next seeding can decide it again.
             if (--$populator->depth === 0) {
                 $populator->useTransactions = null;

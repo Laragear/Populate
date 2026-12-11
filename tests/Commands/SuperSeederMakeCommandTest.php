@@ -5,14 +5,14 @@ namespace Tests\Commands;
 use Tests\TestCase;
 use const PHP_EOL;
 
-class SuperSeederMakeCommand extends TestCase
+class SuperSeederMakeCommandTest extends TestCase
 {
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->app->make('files')->delete([
-            $this->app->basePath(trim('/stubs/super-super-seeder.stub', '/')),
+            $this->app->basePath(trim('/stubs/super-seeder.stub', '/')),
             $this->app->databasePath('/seeders/ExampleSeeder.php')
         ]);
     }
